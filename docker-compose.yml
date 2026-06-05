@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: 5001
+      DB_USER: postgres
+      DB_PASSWORD: root
+      DB_HOST: db
+      DB_NAME: task_management
+      DB_PORT: 5432
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+    command: npx nodemon src/index.js
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: task_management
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d task_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
